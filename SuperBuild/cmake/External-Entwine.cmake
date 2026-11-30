@@ -3,6 +3,8 @@ set(_SB_BINARY_DIR "${SB_BINARY_DIR}/${_proj_name}")
 
 if (NOT WIN32)
   set(EXTRA_CMAKE_ARGS -DCMAKE_CXX_FLAGS=-isystem\ ${SB_SOURCE_DIR}/pdal)
+else()
+  set(EXTRA_CMAKE_ARGS -Dmimalloc_DIR=${VCPKG_ROOT}/installed/x64-windows/share/mimalloc)
 endif()
 
 ExternalProject_Add(${_proj_name}
