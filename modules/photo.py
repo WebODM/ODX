@@ -927,6 +927,17 @@ class ODM_Photo:
                     self.yaw, self.pitch, self.roll = [float(v) for v in values]
                     self.pitch_offset = pitch_offset
                     return
+
+            # Skydio writes the camera attitude as a structure, with Roll/Pitch/Yaw as
+            # attributes or child elements depending on firmware. The angles follow the
+            # same gimbal convention as DJI's (camera x axis = viewing direction, pitch -90
+            # = nadir, yaw = heading), so they take the pitch offset.
+            skydio = xtags.get('drone-skydio:CameraOrientationNED')
+            if isinstance(skydio, dict):
+                values = [skydio.get('drone-skydio:' + n, skydio.get('@drone-skydio:' + n)) for n in ['Yaw', 'Pitch', 'Roll']]
+                if all(v is not None for v in values):
+                    self.yaw, self.pitch, self.roll = [float(v) for v in values]
+                    self.pitch_offset = True
         except Exception as e:
             log.WARNING("Invalid yaw/pitch/roll tags in %s: %s" % (self.filename, str(e)))
 
