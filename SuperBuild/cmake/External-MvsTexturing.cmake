@@ -9,7 +9,7 @@ ExternalProject_Add(${_proj_name}
   #--Download step--------------
   DOWNLOAD_DIR      ${SB_DOWNLOAD_DIR}/${_proj_name}
   GIT_REPOSITORY    https://github.com/WebODM/mvs-texturing
-  GIT_TAG           dfccfcce9d7493c7487f991fca0dbdd41053ded8
+  GIT_TAG           10da6d6e616691e0b492c8e406fba4d96d25d3c9
   #--Update/Patch step----------
   UPDATE_COMMAND    ""
   #--Configure step-------------
