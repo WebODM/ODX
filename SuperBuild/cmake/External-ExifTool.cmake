@@ -21,6 +21,9 @@ ExternalProject_Add(${_proj_name}
   LOG_BUILD         OFF
 )
 else()
+if (APPLE)
+  set(EXIFTOOL_EXTRA_ARGS INSTALLSCRIPT=${SB_INSTALL_DIR}/bin INSTALLSITESCRIPT=${SB_INSTALL_DIR}/bin)
+endif()
 externalproject_add(${_proj_name}
     PREFIX            ${_SB_BINARY_DIR}
     TMP_DIR           ${_SB_BINARY_DIR}/tmp
@@ -32,7 +35,7 @@ externalproject_add(${_proj_name}
     UPDATE_COMMAND    ""
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
-    BUILD_COMMAND    perl Makefile.PL PREFIX=${SB_INSTALL_DIR} LIB=${SB_INSTALL_DIR}/bin/lib
+    BUILD_COMMAND    perl Makefile.PL PREFIX=${SB_INSTALL_DIR} LIB=${SB_INSTALL_DIR}/bin/lib ${EXIFTOOL_EXTRA_ARGS}
     INSTALL_COMMAND  make install && rm -fr ${SB_INSTALL_DIR}/man
 )
 endif()

@@ -12,8 +12,10 @@ if(WIN32)
 else()
   set(BUILD_CMD make "-j${nproc}")
   if (APPLE)
-    set(OpenCV_DIR "${SB_INSTALL_DIR}")
-    set(EXTRA_INCLUDE_DIRS "${HOMEBREW_INSTALL_PREFIX}/include")
+    set(OpenCV_DIR "${SB_INSTALL_DIR}/lib/cmake/opencv4")
+    set(EXTRA_INCLUDE_DIRS "${VCPKG_INSTALLED_DIR}/include")
+    set(OSFM_EXTRA_ARGS -DSUITESPARSE_INCLUDE_DIR_HINTS=${VCPKG_INSTALLED_DIR}/include/suitesparse
+                        -DSUITESPARSE_LIBRARY_DIR_HINTS=${VCPKG_INSTALLED_DIR}/lib)
     set(LASZIP_LIB "${SB_INSTALL_DIR}/lib/liblaszip.dylib")
 
   else()
@@ -47,6 +49,8 @@ ExternalProject_Add(${_proj_name}
     -Dabsl_DIR=${SB_INSTALL_DIR}/lib/cmake/absl
     -DCMAKE_INSTALL_PREFIX=${SB_INSTALL_DIR}/bin/${_proj_name}/opensfm
     ${WIN32_CMAKE_ARGS}
+    ${APPLE_CMAKE_ARGS}
+    ${OSFM_EXTRA_ARGS}
   BUILD_COMMAND ${BUILD_CMD}
   #--Build step-----------------
   BINARY_DIR        ${_SB_BINARY_DIR}

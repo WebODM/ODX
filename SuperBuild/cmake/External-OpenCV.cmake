@@ -9,25 +9,16 @@ if (WIN32)
                              -DOPENCV_LIB_INSTALL_PATH=${SB_INSTALL_DIR}/lib
                              -DOPENCV_BIN_INSTALL_PATH=${SB_INSTALL_DIR}/bin)
 elseif(APPLE)
-  # macOS is unable to automatically detect our Python libs
-  set(OCV_CMAKE_EXTRA_ARGS -DPYTHON3_NUMPY_INCLUDE_DIRS=${PYTHON_HOME}/lib/python3.12/site-packages/numpy/core/include
-                           -DPYTHON3_PACKAGES_PATH=${PYTHON_HOME}/lib/python3.12/site-packages
+  set(OCV_CMAKE_EXTRA_ARGS -DPYTHON3_NUMPY_INCLUDE_DIRS=${PYTHON_HOME}/lib/python3.12/site-packages/numpy/_core/include
+                           # relative, so that the generated cv2/config*.py are relocatable
+                           -DPYTHON3_PACKAGES_PATH=lib/python3.12/dist-packages
                            -DPYTHON3_EXECUTABLE=${PYTHON_EXE_PATH}
-                           -DPYTHON3_LIBRARIES=${HOMEBREW_INSTALL_PREFIX}/opt/python@3.12/Frameworks/Python.framework/Versions/3.12/lib/libpython3.12.dylib
-                           -DPYTHON3_INCLUDE_DIR=${HOMEBREW_INSTALL_PREFIX}/opt/python@3.12/Frameworks/Python.framework/Versions/3.12/include/python3.12/
-                           -DPYTHON3_INCLUDE_PATH=${HOMEBREW_INSTALL_PREFIX}/opt/python@3.12/Frameworks/Python.framework/Versions/3.12/include/python3.12/
-                           -DPYTHON3INTERP_FOUND=ON
-                           -DPYTHON3LIBS_FOUND=ON
-                           -DPYTHON_DEFAULT_AVAILABLE=ON
-                           -DPYTHON_DEFAULT_EXECUTABLE=${PYTHON_EXE_PATH}
-                           -DPYTHON3_VERSION_MAJOR=3
-                           -DPYTHON3_VERSION_MINOR=8
-                           -DOPENCV_CONFIG_INSTALL_PATH=
-                           -DOPENCV_PYTHON_INSTALL_PATH=${SB_INSTALL_DIR}/lib/python3.12/dist-packages
-                           -DHAVE_opencv_python3=ON
-                           -DOPENCV_PYTHON_SKIP_DETECTION=ON
-                           -DOPENCV_LIB_INSTALL_PATH=${SB_INSTALL_DIR}/lib
-                           -DOPENCV_BIN_INSTALL_PATH=${SB_INSTALL_DIR}/bin)
+                           -DPYTHON3_INCLUDE_DIR=${PYTHON_HOME}/include/python3.12
+                           -DPYTHON3_LIBRARY=${PYTHON_HOME}/lib/libpython3.12.dylib
+                           -DWITH_OPENCL=OFF
+                           -DWITH_IPP=OFF
+                           -DOPENCV_LIB_INSTALL_PATH=lib
+                           -DOPENCV_BIN_INSTALL_PATH=bin)
 else()
   set(OCV_CMAKE_EXTRA_ARGS -DPYTHON3_NUMPY_INCLUDE_DIRS=${PYTHON_HOME}/lib/python3.12/dist-packages/numpy/_core/include
                              -DPYTHON3_PACKAGES_PATH=${PYTHON_HOME}/lib/python3.12/dist-packages
@@ -87,6 +78,7 @@ ExternalProject_Add(${_proj_name}
     -DCMAKE_INSTALL_PREFIX:PATH=${SB_INSTALL_DIR}
     ${WIN32_CMAKE_ARGS}
     ${OCV_CMAKE_EXTRA_ARGS}
+    ${APPLE_CMAKE_ARGS}
   #--Build step-----------------
   BINARY_DIR        ${_SB_BINARY_DIR}
   #--Install step---------------

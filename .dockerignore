@@ -19,5 +19,7 @@ images_resize
 /license
 settings.yml
 code_of_conduct.md
-configure_18_04.sh
 index.html
+/macos
+/vcpkg-triplets
+configure_macos.sh

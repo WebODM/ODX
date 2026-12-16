@@ -1,0 +1,47 @@
+#!/bin/bash
+
+# Apple clang wrapper that accepts -fopenmp like upstream clang does,
+# using the libomp built by the SuperBuild. Invoke as clang-omp or clang-omp++
+
+SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+SBINSTALL="$SCRIPTDIR/../SuperBuild/install"
+
+if [[ "$(basename "$0")" == *++ ]]; then
+    COMPILER=/usr/bin/clang++
+else
+    COMPILER=/usr/bin/clang
+fi
+
+args=()
+openmp=0
+linking=1
+prev=""
+for arg in "$@"; do
+    case "$arg" in
+        -fopenmp|-fopenmp=libomp)
+            openmp=1
+            if [[ "$prev" == "-Xclang" ]]; then
+                args+=(-fopenmp)
+            else
+                args+=(-Xclang -fopenmp)
+            fi
+            ;;
+        -c|-E|-S|-M|-MM)
+            linking=0
+            args+=("$arg")
+            ;;
+        *)
+            args+=("$arg")
+            ;;
+    esac
+    prev="$arg"
+done
+
+if [ $openmp -eq 1 ]; then
+    args+=(-I"$SBINSTALL/include")
+    if [ $linking -eq 1 ]; then
+        args+=(-L"$SBINSTALL/lib" -lomp -Wl,-rpath,"$SBINSTALL/lib")
+    fi
+fi
+
+exec "$COMPILER" "${args[@]}"

@@ -8,10 +8,10 @@ set(OBJ2TILES_ARCH "Linux64")
 if (WIN32)
     set(OBJ2TILES_ARCH "Win64")
     set(OBJ2TILES_EXT ".exe")
+elseif(APPLE)
+    set(OBJ2TILES_ARCH "OsxArm64")
 elseif(${CMAKE_SYSTEM_PROCESSOR} STREQUAL "aarch64")
     set(OBJ2TILES_ARCH "LinuxArm64")
-elseif(APPLE)
-    set(OBJ2TILES_ARCH "Osx64")
 endif()
 
 

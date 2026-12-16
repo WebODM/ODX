@@ -1,6 +1,6 @@
 # ODX
 
-![CPU Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-docker.yml?branch=master&label=docker%20CPU) ![GPU Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-docker-gpu.yml?branch=master&label=docker%20GPU) ![Windows Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-windows.yml?branch=master&label=windows) ![Version](https://img.shields.io/github/v/release/WebODM/ODX) ![License](https://img.shields.io/github/license/WebODM/ODX) ![Contributors](https://img.shields.io/github/contributors/WebODM/ODX) ![Updated](https://img.shields.io/github/last-commit/WebODM/ODX)
+![CPU Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-docker.yml?branch=master&label=docker%20CPU) ![GPU Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-docker-gpu.yml?branch=master&label=docker%20GPU) ![Windows Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-windows.yml?branch=master&label=windows) ![macOS Build](https://img.shields.io/github/actions/workflow/status/WebODM/ODX/publish-macos.yml?branch=master&label=macOS) ![Version](https://img.shields.io/github/v/release/WebODM/ODX) ![License](https://img.shields.io/github/license/WebODM/ODX) ![Contributors](https://img.shields.io/github/contributors/WebODM/ODX) ![Updated](https://img.shields.io/github/last-commit/WebODM/ODX)
 
 > **📢 Now with OpenSfM 1.0 support, GPU based feature matching, NVIDIA GeForce RTX 50 Series support, checkpoints support and tons of improvements!** Read the [ODM migration guide](https://docs.webodm.org/tutorials/opendronemap-migration-guide/#odm)
 
@@ -37,7 +37,17 @@ Alternatively, you can also use [docker](https://docs.docker.com):
 docker run -ti --rm -v c:/Users/youruser/datasets:/datasets webodm/odx --project-path /datasets project
 ```
 
-### macOS/Linux
+### macOS
+
+Native macOS releases are available for Apple Silicon only. If you have an Intel Mac you'll need to use docker (see below).
+
+First download the latest [DMG release](https://github.com/WebODM/ODX/releases) and drag `ODX` into the `Applications` folder. Launch `ODX` to open the ODX console, place some images in a folder named `images` (for example `/Users/youruser/datasets/project/images`) and run:
+
+```bash
+run.sh /Users/youruser/datasets/project
+```
+
+### Linux
 
 First install [docker](https://docs.docker.com). Once you have docker installed, place some images in a folder named `images` (for example `C:\Users\youruser\datasets\project\images` or `/home/youruser/datasets/project/images`) and run from a terminal:
 
@@ -194,6 +204,19 @@ You can now make changes to the ODX source. When you are ready to test the chang
 ```bash
 (odxdev) [user:/code] master+* ± ./run.sh --project-path /datasets mydataset
 ```
+### Build on macOS
+
+On Apple Silicon you can build ODX natively:
+
+```bash
+bash configure_macos.sh install
+./run.sh /path/to/datasets/mydataset
+```
+
+Building the vcpkg dependencies takes a while. To reuse a pre-built environment (created with `bash configure_macos.sh vcpkg_export`) set `VCPKG_ARCHIVE_URL` to its URL or path before running `install`.
+
+To create a DMG in `dist/` run `bash configure_macos.sh dist`.
+
 ### Stop dev container
 
 ```bash

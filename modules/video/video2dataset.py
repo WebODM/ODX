@@ -364,6 +364,8 @@ def get_ffmpeg(version = '7.0.2'):
     base_dir = os.path.join(os.path.dirname(__file__), "..", "..")
     if is_windows:
         base_dir = os.path.join(os.getenv('PROGRAMDATA'),"ODX")
+    elif sys.platform == 'darwin':
+        base_dir = os.path.join(os.path.expanduser("~"), "Library", "Application Support", "ODX")
     base_dir = os.path.join(os.path.abspath(base_dir), "storage", "binaries")
     
     if not os.path.isdir(base_dir):
@@ -377,6 +379,8 @@ def get_ffmpeg(version = '7.0.2'):
 
     if is_windows:
         url = f"https://github.com/pierotofy/photogrammetry-tools/releases/download/v1.0.0/ffmpeg-{version}-win64.zip"
+    elif sys.platform == 'darwin':
+        url = f"https://github.com/pierotofy/photogrammetry-tools/releases/download/v1.0.0/ffmpeg-{version}-macos-arm64.zip"
 
     # Check if we need to download it
     ffmpeg_bin = os.path.join(base_dir, exe_name)

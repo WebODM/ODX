@@ -30,6 +30,8 @@ def get_model(namespace, url, version, name = "model.onnx"):
     base_dir = os.path.join(os.path.dirname(__file__), "..")
     if sys.platform == 'win32':
         base_dir = os.path.join(os.getenv('PROGRAMDATA'),"ODX")
+    elif sys.platform == 'darwin':
+        base_dir = os.path.join(os.path.expanduser("~"), "Library", "Application Support", "ODX")
     base_dir = os.path.join(os.path.abspath(base_dir), "storage", "models")
     
     namespace_dir = os.path.join(base_dir, namespace)

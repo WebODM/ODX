@@ -1,0 +1,21 @@
+name: Build macOS Dependencies
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 360
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build and export vcpkg dependencies
+      run: bash configure_macos.sh vcpkg_export
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: vcpkg-export-macos-arm64.tar.gz
+        archive: false

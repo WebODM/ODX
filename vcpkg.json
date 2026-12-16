@@ -23,11 +23,17 @@
         "boost-program-options",
         "libgeotiff",
         "cgal",
-        "yasm-tool",
+        { "name": "yasm-tool", "platform": "windows" },
         "metis",
-        "pybind11",
+        { "name": "pybind11", "platform": "windows" },
         "proj",
-        { "name": "mimalloc", "features": ["override"], "platform": "windows" }
+        { "name": "mimalloc", "features": ["override"], "platform": "windows" },
+        {
+            "name": "gdal",
+            "platform": "osx",
+            "default-features": false,
+            "features": ["tools", "geos", "jpeg", "png", "sqlite3", "zstd", "lerc", "expat", "libxml2", "webp", "lzma"]
+        }
     ],
     "builtin-baseline": "6ecbbbdf31cba47aafa7cf6189b1e73e10ac61f8",
     "overrides": [
@@ -60,6 +66,7 @@
        { "name": "proj", "version": "9.4.1#1" },
        { "name": "mimalloc", "version": "3.6.1" },
        { "name": "gmp", "version": "6.3.0#5" },
-       { "name": "mpfr", "version": "4.2.2#2" }
+       { "name": "mpfr", "version": "4.2.2#2" },
+       { "name": "gdal", "version": "3.8.4" }
     ]
 }
