@@ -321,6 +321,8 @@ dist() {
     for f in run.sh run.py settings.yaml VERSION LICENSE README.md macos/console.sh; do
         cp "${RUNPATH}/$f" "$app/"
     done
+    mkdir -p "$app/bin"
+    cp "${RUNPATH}/macos/odx" "$app/bin/"
 
     echo "Creating ODX.app"
     mkdir -p "${bundle}/Contents/MacOS"

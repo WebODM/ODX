@@ -2,7 +2,7 @@
 
 ODXBASE="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$ODXBASE"
-export PATH="$ODXBASE:$PATH"
+export PATH="$ODXBASE/bin:$ODXBASE:$PATH"
 export PYTHONPYCACHEPREFIX="$HOME/Library/Caches/ODX/pycache"
 
 printf '\033]0;ODX Console\007'

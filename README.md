@@ -44,7 +44,19 @@ Native macOS releases are available for Apple Silicon only. If you have an Intel
 First download the latest [DMG release](https://github.com/WebODM/ODX/releases) and drag `ODX` into the `Applications` folder. Launch `ODX` to open the ODX console, place some images in a folder named `images` (for example `/Users/youruser/datasets/project/images`) and run:
 
 ```bash
-run.sh /Users/youruser/datasets/project
+./run.sh /Users/youruser/datasets/project
+```
+
+To use `odx` from any terminal or script without opening the ODX console, add it to your `PATH` once:
+
+```bash
+echo 'export PATH="/Applications/ODX.app/Contents/Resources/ODX/bin:$PATH"' >> ~/.zprofile
+```
+
+Then open a new terminal window:
+
+```bash
+odx /Users/youruser/datasets/project
 ```
 
 ### Linux
