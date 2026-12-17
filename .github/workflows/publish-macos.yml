@@ -32,7 +32,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: vcpkg-cache
-        key: vcpkg-arm64-osx-odx-${{ hashFiles('vcpkg.json', 'vcpkg-triplets/*') }}
+        key: vcpkg-arm64-osx-odx-${{ hashFiles('vcpkg.json', 'macos/vcpkg/triplets/*') }}
         restore-keys: vcpkg-arm64-osx-odx-
     - name: Build sources
       run: |

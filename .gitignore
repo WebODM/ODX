@@ -23,7 +23,7 @@ __pycache__
 
 storage/
 
-vcpkg/
+/vcpkg/
 vcpkg-env.zip
 vcpkg-env.tar.gz
 vcpkg-export-*.tar.gz

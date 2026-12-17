@@ -21,5 +21,4 @@ settings.yml
 code_of_conduct.md
 index.html
 /macos
-/vcpkg-triplets
 configure_macos.sh
