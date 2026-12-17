@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 360
     env:
       VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg-cache,readwrite"
-      MACOS_VCPKG_ARCHIVE_URL: ${{ vars.MACOS_VCPKG_ARCHIVE_URL }}
+      VCPKG_ARCHIVE_URL: https://github.com/WebODM/windows-deps/releases/download/v3.8.6/vcpkg-export-macos-arm64.tar.gz
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -37,9 +37,6 @@ jobs:
     - name: Build sources
       run: |
         mkdir -p vcpkg-cache
-        if [[ ! -z "$MACOS_VCPKG_ARCHIVE_URL" ]]; then
-          export VCPKG_ARCHIVE_URL="$MACOS_VCPKG_ARCHIVE_URL"
-        fi
         bash configure_macos.sh install
     - name: Free up space
       run: |
