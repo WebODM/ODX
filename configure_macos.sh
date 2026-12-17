@@ -130,7 +130,7 @@ setup_vcpkg() {
     ./vcpkg/vcpkg install \
         --triplet ${VCPKG_TRIPLET} \
         --host-triplet ${VCPKG_TRIPLET} \
-        --overlay-triplets="${RUNPATH}/macos/vcpkg/triplets" \
+        --overlay-triplets="${RUNPATH}/macos/vcpkg-triplets" \
         --x-install-root="${RUNPATH}/vcpkg_installed" \
         --clean-after-build || exit 1
 }
