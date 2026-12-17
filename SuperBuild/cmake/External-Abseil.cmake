@@ -18,6 +18,7 @@ ExternalProject_Add(${_proj_name}
     -DCMAKE_CXX_STANDARD=17
     -DCMAKE_CXX_STANDARD_REQUIRED=ON
     -DCMAKE_INSTALL_PREFIX=${SB_INSTALL_DIR}
+    ${APPLE_CMAKE_ARGS}
   #--Build step-----------------
   BINARY_DIR        ${_SB_BINARY_DIR}
   #--Install step---------------

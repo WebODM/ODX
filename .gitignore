@@ -23,10 +23,16 @@ __pycache__
 
 storage/
 
-vcpkg/
+/vcpkg/
 vcpkg-env.zip
+vcpkg-env.tar.gz
+vcpkg-export-*.tar.gz
+vcpkg_installed.tmp/
 venv/
 python312/
 dist/
 innosetup/
 .DS_Store
+vcpkg_installed/
+macos-tools/
+settings.json

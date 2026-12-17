@@ -15,41 +15,11 @@ if (WIN32)
 endif()
 
 if (APPLE)
-    find_program(HOMEBREW_EXECUTABLE brew)
-    mark_as_advanced(FORCE HOMEBREW_EXECUTABLE)
-    if (HOMEBREW_EXECUTABLE)
-        # Detected a Homebrew install, query for its install prefix.
-        execute_process(COMMAND ${HOMEBREW_EXECUTABLE} --prefix
-            OUTPUT_VARIABLE HOMEBREW_INSTALL_PREFIX
-            OUTPUT_STRIP_TRAILING_WHITESPACE)
-        message(STATUS "Detected Homebrew with install prefix: "
-            "${HOMEBREW_INSTALL_PREFIX}, adding to CMake search paths.")
-        list(APPEND CMAKE_PREFIX_PATH "${HOMEBREW_INSTALL_PREFIX}")
+    set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vcpkg_installed/arm64-osx-odx")
+    if (NOT EXISTS "${VCPKG_INSTALLED_DIR}")
+        message(FATAL_ERROR "${VCPKG_INSTALLED_DIR} not found. Run configure_macos.sh install")
     endif()
-
-    # Use homebrew's clang compiler since Apple
-    # does not allow us to link to libomp
-    set(CXX_PATH ${HOMEBREW_INSTALL_PREFIX}/bin/c++-12)
-    set(APPLE_CMAKE_ARGS "")
-    
-    message("Checking for ${CXX_PATH}...")
-    if(EXISTS "${CXX_PATH}")
-        message("Found Homebrew's C++ compiler: ${CXX_PATH}")
-        set(CMAKE_CXX_COMPILER ${CXX_PATH})
-        list(APPEND APPLE_CMAKE_ARGS "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
-    endif()
-
-    set(C_PATH ${HOMEBREW_INSTALL_PREFIX}/bin/gcc-12)
-    message("Checking for ${C_PATH}...")
-    if(EXISTS "${C_PATH}")
-        message("Found Homebrew's C compiler: ${C_PATH}")
-        set(CMAKE_C_COMPILER ${C_PATH})
-        list(APPEND APPLE_CMAKE_ARGS "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}")
-    endif()
-
-    if (NOT APPLE_CMAKE_ARGS)
-        message(WARNING "Cannot find Homebrew's compiler, compilation might fail...")
-    endif()
+    set(APPLE_CMAKE_ARGS -DCMAKE_TOOLCHAIN_FILE=${CMAKE_CURRENT_SOURCE_DIR}/cmake/macos-toolchain.cmake)
 endif()
 
 ################################
@@ -113,8 +83,8 @@ if (WIN32)
 
   set(WIN32_GDAL_ARGS -DGDAL_FOUND=TRUE -DGDAL_LIBRARY=${GDAL_LIBRARY} -DGDAL_INCLUDE_DIR=${GDAL_INCLUDE_DIR})
 elseif(APPLE)
-    set(PYTHON_HOME "${SB_ROOT_DIR}/../venv")
-    set(PYTHON_EXE_PATH "${PYTHON_HOME}/bin/python")
+    set(PYTHON_HOME "${SB_ROOT_DIR}/../python312")
+    set(PYTHON_EXE_PATH "${PYTHON_HOME}/bin/python3.12")
 else()
     set(PYTHON_EXE_PATH "/usr/bin/python3")
     set(PYTHON_HOME "/usr/local/")
@@ -125,6 +95,11 @@ set(CMAKE_MODULE_PATH ${SB_ROOT_DIR}/cmake)
 
 include(ExternalProject)
 include(ExternalProject-Setup)
+
+if (APPLE)
+    # Apple does not ship OpenMP so we need to build it
+    include(External-OpenMP)
+endif()
 
 #########################################
 # Download and install third party libs #
@@ -182,7 +157,10 @@ else()
     set (POISSON_BUILD_CMD  make -j${nproc} poissonrecon)
     set (POISSON_BIN_PATH "Linux/PoissonRecon")
     if (APPLE)
-        set(POISSON_BUILD_CMD COMPILER=${CMAKE_CXX_COMPILER} make -j${nproc} -f Makefile.macos poissonrecon)
+        set(POISSON_BUILD_CMD ${CMAKE_COMMAND} -E env
+            "CFLAGS=-fopenmp -DSANITIZED_PR -I${VCPKG_INSTALLED_DIR}/include"
+            "LFLAGS=-L${SB_INSTALL_DIR}/lib -L${VCPKG_INSTALLED_DIR}/lib -lomp -Wl,-rpath,${SB_INSTALL_DIR}/lib -Wl,-rpath,${VCPKG_INSTALLED_DIR}/lib -Wl,-headerpad_max_install_names"
+            make -j${nproc} poissonrecon COMPILER=clang "CC=${SB_ROOT_DIR}/../macos/clang-omp -include math.h" CXX=${SB_ROOT_DIR}/../macos/clang-omp++)
     endif()
 endif()
 externalproject_add(poissonrecon
@@ -224,7 +202,7 @@ externalproject_add(odm_orthophoto
     PREFIX            ${SB_BINARY_DIR}/odm_orthophoto
     SOURCE_DIR        ${SB_SOURCE_DIR}/odm_orthophoto
     CMAKE_ARGS        -DCMAKE_INSTALL_PREFIX:PATH=${SB_INSTALL_DIR}
-                      ${WIN32_CMAKE_ARGS} ${WIN32_GDAL_ARGS}
+                      ${WIN32_CMAKE_ARGS} ${WIN32_GDAL_ARGS} ${APPLE_CMAKE_ARGS}
 )
 
 externalproject_add(fastrasterfilter
@@ -233,7 +211,7 @@ externalproject_add(fastrasterfilter
     PREFIX            ${SB_BINARY_DIR}/fastrasterfilter
     SOURCE_DIR        ${SB_SOURCE_DIR}/fastrasterfilter
     CMAKE_ARGS        -DCMAKE_INSTALL_PREFIX:PATH=${SB_INSTALL_DIR}
-                      ${WIN32_CMAKE_ARGS} ${WIN32_GDAL_ARGS}
+                      ${WIN32_CMAKE_ARGS} ${WIN32_GDAL_ARGS} ${APPLE_CMAKE_ARGS}
 )
 
 externalproject_add(lastools
@@ -242,6 +220,7 @@ externalproject_add(lastools
     PREFIX            ${SB_BINARY_DIR}/lastools
     SOURCE_DIR        ${SB_SOURCE_DIR}/lastools
     CMAKE_ARGS        -DCMAKE_INSTALL_PREFIX:PATH=${SB_INSTALL_DIR}
+                      ${APPLE_CMAKE_ARGS}
 )
 
 externalproject_add(draco
@@ -253,4 +232,16 @@ externalproject_add(draco
     CMAKE_ARGS        -DDRACO_TRANSCODER_SUPPORTED=ON 
                       -DCMAKE_INSTALL_PREFIX:PATH=${SB_INSTALL_DIR} 
                       ${WIN32_CMAKE_ARGS}
+                      ${APPLE_CMAKE_ARGS}
 )
+
+if (APPLE)
+    # Everything links against our OpenMP, build it first
+    get_property(_sb_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_target ${_sb_targets})
+        get_property(_is_ep TARGET ${_target} PROPERTY _EP_SOURCE_DIR SET)
+        if (_is_ep AND NOT _target MATCHES "^(openmp|llvm-cmake)$")
+            add_dependencies(${_target} openmp)
+        endif()
+    endforeach()
+endif()
