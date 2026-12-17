@@ -32,7 +32,7 @@ ExternalProject_Add(${_proj_name}
   #--Download step--------------
   DOWNLOAD_DIR      ${SB_DOWNLOAD_DIR}
   GIT_REPOSITORY    https://github.com/WebODM/OpenSfM/
-  GIT_TAG           c303f195fd7dc9b7fc7d58ef1c45159a91e27fd8
+  GIT_TAG           0b01dda3f680833ff1f085d94ce1e94fb28da7cb
   #--Update/Patch step----------
   UPDATE_COMMAND    git submodule update --init --recursive
   #--Configure step-------------
