@@ -85,3 +85,26 @@ jobs:
       with:
         name: Setup
         path: dist\*.exe
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 360
+    env:
+      VCPKG_ARCHIVE_URL: https://github.com/WebODM/windows-deps/releases/download/v3.8.6/vcpkg-export-macos-arm64.tar.gz
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Build sources
+      run: |
+        bash configure_macos.sh install
+    - name: Free up space
+      run: |
+        rm -rf SuperBuild/download SuperBuild/build SuperBuild/src vcpkg/buildtrees vcpkg/downloads vcpkg/packages
+    - name: Create DMG
+      run: |
+        bash configure_macos.sh dist
+    - name: Upload DMG
+      uses: actions/upload-artifact@v4
+      with:
+        name: DMG
+        path: dist/*.dmg

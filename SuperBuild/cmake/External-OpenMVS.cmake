@@ -53,7 +53,7 @@ ExternalProject_Add(${_proj_name}
   #--Download step--------------
   DOWNLOAD_DIR      ${SB_DOWNLOAD_DIR}
   GIT_REPOSITORY    https://github.com/WebODM/openMVS
-  GIT_TAG           355
+  GIT_TAG           388
   #--Update/Patch step----------
   UPDATE_COMMAND    ""
   #--Configure step-------------
