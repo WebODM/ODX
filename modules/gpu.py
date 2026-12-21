@@ -52,6 +52,10 @@ def has_gpu(args):
         log.INFO("Disabling GPU features (--no-gpu is set)")
         return False
 
+    if sys.platform == 'darwin':
+        log.INFO("Metal detected")
+        return True
+
     if sys.platform == 'win32':
         nvcuda_path = os.path.join(os.environ.get('SYSTEMROOT'), 'system32', 'nvcuda.dll')
         if os.path.isfile(nvcuda_path):
