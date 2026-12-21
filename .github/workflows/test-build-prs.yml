@@ -85,3 +85,34 @@ jobs:
       with:
         name: Setup
         path: dist\*.exe
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 360
+    env:
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg-cache,readwrite"
+      VCPKG_ARCHIVE_URL: https://github.com/WebODM/windows-deps/releases/download/v3.8.6/vcpkg-export-macos-arm64.tar.gz
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Cache vcpkg binaries
+      uses: actions/cache@v4
+      with:
+        path: vcpkg-cache
+        key: vcpkg-arm64-osx-odx-${{ hashFiles('vcpkg.json', 'macos/vcpkg-triplets/*') }}
+        restore-keys: vcpkg-arm64-osx-odx-
+    - name: Build sources
+      run: |
+        mkdir -p vcpkg-cache
+        bash configure_macos.sh install
+    - name: Free up space
+      run: |
+        rm -rf SuperBuild/download SuperBuild/build SuperBuild/src vcpkg/buildtrees vcpkg/downloads vcpkg/packages
+    - name: Create DMG
+      run: |
+        bash configure_macos.sh dist
+    - name: Upload DMG
+      uses: actions/upload-artifact@v4
+      with:
+        name: DMG
+        path: dist/*.dmg
