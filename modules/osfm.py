@@ -291,7 +291,7 @@ class OSFMContext:
             gpu_available = has_gpu(args)
 
             if matcher_type == "auto":
-                if gpu_available and len(photos) >= 32:
+                if gpu_available and sys.platform != 'darwin' and len(photos) >= 32:
                     # Actually slower on small datasets due to training loop
                     log.INFO("Using GPU for image matching")
                     matcher_type = "hamming"
