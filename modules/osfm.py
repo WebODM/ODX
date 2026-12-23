@@ -660,6 +660,11 @@ def get_submodel_argv(args, submodels_path = None, submodel_name = None):
         startup_script_dir = os.path.dirname(startup_script)
         startup_script = os.path.join(startup_script_dir, "run")
 
+    # On macOS, make sure we always invoke the "run.sh" file
+    elif sys.platform == 'darwin':
+        startup_script_dir = os.path.dirname(startup_script)
+        startup_script = os.path.join(startup_script_dir, "run.sh")
+
     result = [startup_script] 
 
     args_dict = vars(args).copy()
