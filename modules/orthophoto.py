@@ -247,6 +247,7 @@ def feather_raster(input_raster, output_raster, blend_distance=20):
 
         with rasterio.open(output_raster, 'w', BIGTIFF="IF_SAFER", **rast.profile) as dst:
             dst.colorinterp = rast.colorinterp
+            dst.descriptions = rast.descriptions
             dst.write(out_image)
 
         return output_raster
@@ -291,6 +292,7 @@ def merge(input_ortho_and_ortho_cuts, output_orthophoto, orthophoto_vars={}, max
         profile = first.profile
         num_bands = first.meta['count'] - 1 # minus alpha
         colorinterp = first.colorinterp
+        descriptions = first.descriptions
         dst_count = first.count
 
     log.INFO("%s valid orthophoto rasters to merge" % len(inputs))
@@ -340,6 +342,7 @@ def merge(input_ortho_and_ortho_cuts, output_orthophoto, orthophoto_vars={}, max
     # create destination file
     with rasterio.open(output_orthophoto, "w", **profile) as dstrast:
         dstrast.colorinterp = colorinterp
+        dstrast.descriptions = descriptions
 
         # Each output block is an independent function of its source windows and
         # the source ordering, so blocks can be processed in parallel. GDAL/rasterio
