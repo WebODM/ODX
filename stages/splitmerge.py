@@ -108,16 +108,14 @@ class ODMSplitStage(types.ODM_Stage):
                         log.INFO("Copied GEO file to %s" % geo_dst_path)
 
                     # Link image masks
-                    submodel_photos = os.listdir(submodel_images_dir)
+                    submodel_images = os.listdir(submodel_images_dir)
                     for p in photos:
-                        if p.mask is not None and p.filename in submodel_photos:
+                        if p.mask is not None and p.filename in submodel_images:
                             system.link_file(os.path.join(tree.dataset_raw, p.mask), submodel_images_dir)
 
                     # If this is a multispectral dataset,
                     # we need to link the multispectral images
                     if reconstruction.multi_camera:
-                        submodel_images = os.listdir(submodel_images_dir)
-                        
                         primary_band_name = multispectral.get_primary_band_name(reconstruction.multi_camera, args.primary_band)
                         _, p2s = multispectral.compute_band_maps(reconstruction.multi_camera, primary_band_name)
                         for filename in p2s:
