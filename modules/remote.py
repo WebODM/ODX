@@ -459,6 +459,7 @@ class ReconstructionTask(Task):
                                     outputs=["opensfm/matches", "opensfm/features", 
                                             "opensfm/reconstruction.json",
                                             "opensfm/tracks.csv",
+                                            "opensfm/rs_done.txt",
                                             "cameras.json"])
         else:
             log.INFO("Already processed feature matching and reconstruction for %s" % octx.name())
@@ -499,7 +500,8 @@ class ToolchainTask(Task):
             self.execute_remote_task(handle_result, seed_files=["opensfm/camera_models.json",
                                                 "opensfm/reference_lla.json",
                                                 "opensfm/reconstruction.json",
-                                                "opensfm/tracks.csv"],
+                                                "opensfm/tracks.csv",
+                                                "opensfm/rs_done.txt"],
                                 seed_touch_files=["opensfm/features/empty",
                                                 "opensfm/matches/empty",
                                                 "opensfm/exif/empty"],
