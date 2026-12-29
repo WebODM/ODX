@@ -346,7 +346,7 @@ class OSFMContext:
             
             # We impose our own reference_lla
             if reconstruction.is_georeferenced():
-                self.write_reference_lla(reconstruction.georef.utm_east_offset, reconstruction.georef.utm_north_offset, reconstruction.georef.proj4())
+                self.write_reference_lla(reconstruction.georef.utm_east_offset, reconstruction.georef.utm_north_offset, reconstruction.georef.proj4(), rerun)
         else:
             log.WARNING("%s already exists, not rerunning OpenSfM setup" % list_path)
 
@@ -563,8 +563,12 @@ class OSFMContext:
         else:
             log.WARNING("Report %s already exported" % report_path)
     
-    def write_reference_lla(self, offset_x, offset_y, proj4):
+    def write_reference_lla(self, offset_x, offset_y, proj4, overwrite=False):
         reference_lla = self.path("reference_lla.json")
+
+        if os.path.exists(reference_lla) and not overwrite:
+            log.INFO(f"{reference_lla} exists")
+            return
 
         longlat = CRS.from_epsg("4326")
         lon, lat = location.transform2(CRS.from_proj4(proj4), longlat, offset_x, offset_y)
